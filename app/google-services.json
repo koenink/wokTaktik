@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "119234816117",
+    "project_id": "valued-decker-498416-b5",
+    "storage_bucket": "valued-decker-498416-b5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:119234816117:android:e5ab68d36ce1ba7372303c",
+        "android_client_info": {
+          "package_name": "com.aistudio.taktikfc.mvrkqx"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "119234816117-a8ont14fkikpjptc93fqserrv7vpa3b0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.taktikfc.mvrkqx",
+            "certificate_hash": "4d104c07a1de940a2d32ef88155ff573f266cb89"
+          }
+        },
+        {
+          "client_id": "119234816117-6evi73rin3np8oodfqg8qsu5doar0atm.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBxxQj0Ph3MMJAIyG5cXGRtFhF5qUxdS7g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "119234816117-6evi73rin3np8oodfqg8qsu5doar0atm.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="stadium_night">#FF0B1117</color>
+    <color name="pitch_slate">#FF121B24</color>
+    <color name="turf_emerald">#FF22E58B</color>
+    <color name="trophy_gold">#FFF6C445</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

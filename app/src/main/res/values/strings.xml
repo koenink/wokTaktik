@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">Taktik FC</string>
+    <string name="auth_tagline">Bangun dinasti klub impianmu. Atur taktik, menangkan bursa transfer, dan kuasai puncak klasemen.</string>
+    <string name="auth_sign_in_google">Masuk dengan Google</string>
+    <string name="nav_home">Beranda</string>
+    <string name="nav_squad">Skuad</string>
+    <string name="nav_transfers">Transfer</string>
+    <string name="nav_club">Klub</string>
+    <string name="nav_league">Liga</string>
+    <string name="setup_title">Dirikan Klubmu</string>
+    <string name="setup_subtitle">Tentukan identitas klub untuk memulai karier di Liga Nusantara.</string>
+    <string name="setup_club_name">Nama Klub</string>
+    <string name="setup_club_short">Singkatan (3 Huruf)</string>
+    <string name="setup_club_color">Warna Kostum</string>
+    <string name="setup_formation">Formasi Awal</string>
+    <string name="setup_start_career">Mulai Karier</string>
+    <string name="btn_play_match">Mainkan Laga</string>
+    <string name="btn_sign_out">Keluar Akun</string>
+</resources>

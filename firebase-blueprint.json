@@ -1,0 +1,272 @@
+{
+  "entities": {
+    "CareerState": {
+      "title": "CareerState",
+      "description": "Main football manager career state, tactics, finances, and league progression.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "clubName": { "type": "string", "description": "Manager club display name" },
+        "clubShort": { "type": "string", "description": "Three-letter club abbreviation" },
+        "clubColorHex": { "type": "string", "description": "Primary jersey color hex string" },
+        "managerName": { "type": "string", "description": "Display name of the manager" },
+        "season": { "type": "integer", "description": "Current season number starting at 1" },
+        "matchday": { "type": "integer", "description": "Current matchday (1-18 active, 19 finished)" },
+        "budgetJuta": { "type": "integer", "description": "Transfer budget in millions of Rupiah" },
+        "trophies": { "type": "integer", "description": "Total league trophies won" },
+        "formation": { "type": "string", "enum": ["4-3-3", "4-4-2", "3-5-2", "4-2-3-1"] },
+        "mentality": { "type": "string", "enum": ["ATTACKING", "BALANCED", "DEFENSIVE", "COUNTER"] },
+        "pressing": { "type": "string", "enum": ["HIGH", "MEDIUM", "LOW"] },
+        "trainingDoneMatchday": { "type": "integer", "description": "Last matchday where training was executed" },
+        "lastForm": { "type": "array", "description": "Last up to 5 match outcomes (W/D/L)" },
+        "lastRoundScores": { "type": "array", "description": "Summary strings of latest matchday results" },
+        "stadiumLevel": { "type": "integer", "description": "Stadium upgrade level 1..5 (optional)" },
+        "academyLevel": { "type": "integer", "description": "Youth academy level 1..5 (optional)" },
+        "sponsorId": { "type": "string", "enum": ["NONE", "NUSANTARA_AIR", "GARUDA_PAY", "KILAT_ENERGY", "MEGA_BANK"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "clubName", "clubShort", "clubColorHex", "managerName", "season", "matchday", "budgetJuta", "trophies", "formation", "mentality", "pressing", "trainingDoneMatchday", "lastForm", "lastRoundScores", "createdAt", "updatedAt"]
+    },
+    "Player": {
+      "title": "Player",
+      "description": "Football player belonging to the manager squad.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "position": { "type": "string", "enum": ["GK", "DEF", "MID", "FWD"] },
+        "rating": { "type": "integer" },
+        "attack": { "type": "integer" },
+        "defense": { "type": "integer" },
+        "stamina": { "type": "integer" },
+        "age": { "type": "integer" },
+        "valueJuta": { "type": "integer" },
+        "goals": { "type": "integer" },
+        "assists": { "type": "integer" },
+        "starter": { "type": "boolean" },
+        "slotIndex": { "type": "integer" },
+        "wageJuta": { "type": "integer", "description": "Weekly player wage in millions of Rupiah (optional)" },
+        "contractSeasons": { "type": "integer", "description": "Remaining contract seasons (optional)" },
+        "injuryMatches": { "type": "integer", "description": "Remaining matches out due to injury (optional)" },
+        "yellowAccumulation": { "type": "integer", "description": "Accumulated yellow cards toward suspension (optional)" },
+        "suspendedMatches": { "type": "integer", "description": "Remaining matches suspended (optional)" },
+        "morale": { "type": "integer", "description": "Player morale 10..100 affecting performance (optional)" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "position", "rating", "attack", "defense", "stamina", "age", "valueJuta", "goals", "assists", "starter", "slotIndex", "createdAt", "updatedAt"]
+    },
+    "MarketPlayer": {
+      "title": "MarketPlayer",
+      "description": "Transfer market listing available to buy.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "position": { "type": "string", "enum": ["GK", "DEF", "MID", "FWD"] },
+        "rating": { "type": "integer" },
+        "attack": { "type": "integer" },
+        "defense": { "type": "integer" },
+        "age": { "type": "integer" },
+        "priceJuta": { "type": "integer" },
+        "originClub": { "type": "string" },
+        "wageJuta": { "type": "integer", "description": "Expected weekly wage in millions of Rupiah (optional)" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "position", "rating", "attack", "defense", "age", "priceJuta", "originClub", "createdAt", "updatedAt"]
+    },
+    "YouthProspect": {
+      "title": "YouthProspect",
+      "description": "Youth academy player prospect available to promote to the senior squad.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "position": { "type": "string", "enum": ["GK", "DEF", "MID", "FWD"] },
+        "rating": { "type": "integer" },
+        "potential": { "type": "integer" },
+        "attack": { "type": "integer" },
+        "defense": { "type": "integer" },
+        "age": { "type": "integer" },
+        "promoteCostJuta": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "position", "rating", "potential", "attack", "defense", "age", "promoteCostJuta", "createdAt", "updatedAt"]
+    },
+    "SeasonRecord": {
+      "title": "SeasonRecord",
+      "description": "Archived season summary with standings, stats, and seasonal awards.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "season": { "type": "integer" },
+        "finalRank": { "type": "integer" },
+        "champion": { "type": "boolean" },
+        "played": { "type": "integer" },
+        "won": { "type": "integer" },
+        "drawn": { "type": "integer" },
+        "lost": { "type": "integer" },
+        "gf": { "type": "integer" },
+        "ga": { "type": "integer" },
+        "points": { "type": "integer" },
+        "topScorerName": { "type": "string" },
+        "topScorerGoals": { "type": "integer" },
+        "topAssistName": { "type": "string" },
+        "topAssistCount": { "type": "integer" },
+        "mvpName": { "type": "string" },
+        "mvpRating": { "type": "integer" },
+        "bestYoungName": { "type": "string" },
+        "bestYoungAge": { "type": "integer" },
+        "cupChampion": { "type": "boolean", "description": "Whether the club won Piala Nusantara (optional)" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "season", "finalRank", "champion", "played", "won", "drawn", "lost", "gf", "ga", "points", "topScorerName", "topScorerGoals", "topAssistName", "topAssistCount", "mvpName", "mvpRating", "bestYoungName", "bestYoungAge", "createdAt", "updatedAt"]
+    },
+    "CupMatch": {
+      "title": "CupMatch",
+      "description": "Knockout cup (Piala Nusantara) or regional Super Cup match bracket node.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "season": { "type": "integer" },
+        "competition": { "type": "string", "enum": ["CUP", "SUPERCUP"] },
+        "round": { "type": "integer", "description": "1=QF, 2=SF, 3=Final" },
+        "slot": { "type": "integer", "description": "0..3 bracket position" },
+        "homeName": { "type": "string" },
+        "homeShort": { "type": "string" },
+        "homeColorHex": { "type": "string" },
+        "homeStrength": { "type": "integer" },
+        "homeIsUser": { "type": "boolean" },
+        "awayName": { "type": "string" },
+        "awayShort": { "type": "string" },
+        "awayColorHex": { "type": "string" },
+        "awayStrength": { "type": "integer" },
+        "awayIsUser": { "type": "boolean" },
+        "played": { "type": "boolean" },
+        "homeGoals": { "type": "integer" },
+        "awayGoals": { "type": "integer" },
+        "homePens": { "type": "integer" },
+        "awayPens": { "type": "integer" },
+        "winnerName": { "type": "string" },
+        "prizeJuta": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "season", "competition", "round", "slot", "homeName", "homeShort", "homeColorHex", "homeStrength", "homeIsUser", "awayName", "awayShort", "awayColorHex", "awayStrength", "awayIsUser", "played", "homeGoals", "awayGoals", "homePens", "awayPens", "winnerName", "prizeJuta", "createdAt", "updatedAt"]
+    },
+    "AdsConfig": {
+      "title": "AdsConfig",
+      "description": "Global remote ads placement, frequency, reward, house sponsor, and broadcast announcement configuration editable only by verified Admin.",
+      "type": "object",
+      "properties": {
+        "adsEnabled": { "type": "boolean" },
+        "testMode": { "type": "boolean" },
+        "rewardedEnabled": { "type": "boolean" },
+        "nativeEnabled": { "type": "boolean" },
+        "interstitialEnabled": { "type": "boolean" },
+        "bannerEnabled": { "type": "boolean" },
+        "interstitialEveryNMatches": { "type": "integer" },
+        "rewardMultiplier": { "type": "integer" },
+        "rewardRecoveryStamina": { "type": "integer" },
+        "rewardedAdUnitId": { "type": "string" },
+        "nativeAdUnitId": { "type": "string" },
+        "interstitialAdUnitId": { "type": "string" },
+        "bannerAdUnitId": { "type": "string" },
+        "houseAdEnabled": { "type": "boolean" },
+        "houseAdTitle": { "type": "string" },
+        "houseAdSubtitle": { "type": "string" },
+        "houseAdCta": { "type": "string" },
+        "announcementText": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adsEnabled", "testMode", "rewardedEnabled", "nativeEnabled", "interstitialEnabled", "bannerEnabled", "interstitialEveryNMatches", "rewardMultiplier", "rewardRecoveryStamina", "rewardedAdUnitId", "nativeAdUnitId", "interstitialAdUnitId", "bannerAdUnitId", "houseAdEnabled", "houseAdTitle", "houseAdSubtitle", "houseAdCta", "announcementText", "updatedBy", "updatedAt"]
+    },
+    "LeagueTeam": {
+      "title": "LeagueTeam",
+      "description": "League club standing entry in Liga Nusantara.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "shortName": { "type": "string" },
+        "colorHex": { "type": "string" },
+        "strength": { "type": "integer" },
+        "playerClub": { "type": "boolean" },
+        "played": { "type": "integer" },
+        "won": { "type": "integer" },
+        "drawn": { "type": "integer" },
+        "lost": { "type": "integer" },
+        "gf": { "type": "integer" },
+        "ga": { "type": "integer" },
+        "points": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "shortName", "colorHex", "strength", "playerClub", "played", "won", "drawn", "lost", "gf", "ga", "points", "createdAt", "updatedAt"]
+    },
+    "Fixture": {
+      "title": "Fixture",
+      "description": "Season fixture for the manager club.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "matchday": { "type": "integer" },
+        "opponentId": { "type": "string" },
+        "opponentName": { "type": "string" },
+        "opponentShort": { "type": "string" },
+        "opponentColorHex": { "type": "string" },
+        "opponentStrength": { "type": "integer" },
+        "homeMatch": { "type": "boolean" },
+        "played": { "type": "boolean" },
+        "userGoals": { "type": "integer" },
+        "opponentGoals": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "matchday", "opponentId", "opponentName", "opponentShort", "opponentColorHex", "opponentStrength", "homeMatch", "played", "userGoals", "opponentGoals", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/appConfig/{configId}": {
+      "schema": { "$ref": "#/entities/AdsConfig" },
+      "description": "Global ads & announcement configuration ('ads'). Readable by signed-in players, writable only by verified admin."
+    },
+    "/users/{userId}/career/{careerId}": {
+      "schema": { "$ref": "#/entities/CareerState" },
+      "description": "Primary manager career document ('main')."
+    },
+    "/users/{userId}/squad/{playerId}": {
+      "schema": { "$ref": "#/entities/Player" },
+      "description": "Squad player roster owned by the manager."
+    },
+    "/users/{userId}/market/{marketId}": {
+      "schema": { "$ref": "#/entities/MarketPlayer" },
+      "description": "Current transfer market listings for the manager."
+    },
+    "/users/{userId}/youth/{prospectId}": {
+      "schema": { "$ref": "#/entities/YouthProspect" },
+      "description": "Youth academy prospects generated for the manager."
+    },
+    "/users/{userId}/seasons/{seasonId}": {
+      "schema": { "$ref": "#/entities/SeasonRecord" },
+      "description": "Archived completed season summaries and awards."
+    },
+    "/users/{userId}/cup/{cupMatchId}": {
+      "schema": { "$ref": "#/entities/CupMatch" },
+      "description": "Knockout Cup (Piala Nusantara) and Super Cup fixtures."
+    },
+    "/users/{userId}/teams/{teamId}": {
+      "schema": { "$ref": "#/entities/LeagueTeam" },
+      "description": "League table teams for Liga Nusantara."
+    },
+    "/users/{userId}/fixtures/{fixtureId}": {
+      "schema": { "$ref": "#/entities/Fixture" },
+      "description": "User club season fixtures and results."
+    }
+  }
+}

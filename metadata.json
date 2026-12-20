@@ -1,0 +1,6 @@
+{
+  "name": "Taktik FC",
+  "description": "Game manajer sepakbola dengan simulasi pertandingan, taktik formasi, latihan tim, bursa transfer, dan klasemen liga.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

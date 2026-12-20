@@ -1,0 +1,465 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email == 'cosm45rudy@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidPosition(pos) {
+      return pos in ['GK', 'DEF', 'MID', 'FWD'];
+    }
+
+    function isValidColorHex(hex) {
+      return hex is string && hex.size() == 7 && hex.matches('^#[0-9A-Fa-f]{6}$');
+    }
+
+    function isValidAdsConfig(data) {
+      return data.keys().hasAll([
+          'adsEnabled', 'testMode', 'rewardedEnabled', 'nativeEnabled',
+          'interstitialEnabled', 'bannerEnabled', 'interstitialEveryNMatches',
+          'rewardMultiplier', 'rewardRecoveryStamina', 'rewardedAdUnitId',
+          'nativeAdUnitId', 'interstitialAdUnitId', 'bannerAdUnitId',
+          'houseAdEnabled', 'houseAdTitle', 'houseAdSubtitle', 'houseAdCta',
+          'announcementText', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'adsEnabled', 'testMode', 'rewardedEnabled', 'nativeEnabled',
+          'interstitialEnabled', 'bannerEnabled', 'interstitialEveryNMatches',
+          'rewardMultiplier', 'rewardRecoveryStamina', 'rewardedAdUnitId',
+          'nativeAdUnitId', 'interstitialAdUnitId', 'bannerAdUnitId',
+          'houseAdEnabled', 'houseAdTitle', 'houseAdSubtitle', 'houseAdCta',
+          'announcementText', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.adsEnabled is bool &&
+        data.testMode is bool &&
+        data.rewardedEnabled is bool &&
+        data.nativeEnabled is bool &&
+        data.interstitialEnabled is bool &&
+        data.bannerEnabled is bool &&
+        data.interstitialEveryNMatches is int && data.interstitialEveryNMatches >= 1 && data.interstitialEveryNMatches <= 10 &&
+        data.rewardMultiplier is int && data.rewardMultiplier >= 2 && data.rewardMultiplier <= 5 &&
+        data.rewardRecoveryStamina is int && data.rewardRecoveryStamina >= 5 && data.rewardRecoveryStamina <= 40 &&
+        data.rewardedAdUnitId is string && data.rewardedAdUnitId.size() <= 120 &&
+        data.nativeAdUnitId is string && data.nativeAdUnitId.size() <= 120 &&
+        data.interstitialAdUnitId is string && data.interstitialAdUnitId.size() <= 120 &&
+        data.bannerAdUnitId is string && data.bannerAdUnitId.size() <= 120 &&
+        data.houseAdEnabled is bool &&
+        data.houseAdTitle is string && data.houseAdTitle.size() <= 60 &&
+        data.houseAdSubtitle is string && data.houseAdSubtitle.size() <= 120 &&
+        data.houseAdCta is string && data.houseAdCta.size() <= 28 &&
+        data.announcementText is string && data.announcementText.size() <= 160 &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 80 &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCareerState(data, userId) {
+      return data.userId == userId &&
+        data.clubName is string && data.clubName.size() >= 2 && data.clubName.size() <= 32 &&
+        data.clubShort is string && data.clubShort.size() >= 2 && data.clubShort.size() <= 4 &&
+        isValidColorHex(data.clubColorHex) &&
+        data.managerName is string && data.managerName.size() >= 1 && data.managerName.size() <= 48 &&
+        data.season is int && data.season >= 1 && data.season <= 999 &&
+        data.matchday is int && data.matchday >= 1 && data.matchday <= 19 &&
+        data.budgetJuta is int && data.budgetJuta >= 0 && data.budgetJuta <= 9999999 &&
+        data.trophies is int && data.trophies >= 0 && data.trophies <= 999 &&
+        data.formation in ['4-3-3', '4-4-2', '3-5-2', '4-2-3-1'] &&
+        data.mentality in ['ATTACKING', 'BALANCED', 'DEFENSIVE', 'COUNTER'] &&
+        data.pressing in ['HIGH', 'MEDIUM', 'LOW'] &&
+        data.trainingDoneMatchday is int && data.trainingDoneMatchday >= 0 && data.trainingDoneMatchday <= 19 &&
+        data.lastForm is list && data.lastForm.size() <= 10 &&
+        (data.lastForm.size() == 0 || data.lastForm[0] is string) &&
+        data.lastRoundScores is list && data.lastRoundScores.size() <= 6 &&
+        (data.lastRoundScores.size() == 0 || data.lastRoundScores[0] is string) &&
+        (!('stadiumLevel' in data) || (data.stadiumLevel is int && data.stadiumLevel >= 1 && data.stadiumLevel <= 5)) &&
+        (!('academyLevel' in data) || (data.academyLevel is int && data.academyLevel >= 1 && data.academyLevel <= 5)) &&
+        (!('sponsorId' in data) || (data.sponsorId in ['NONE', 'NUSANTARA_AIR', 'GARUDA_PAY', 'KILAT_ENERGY', 'MEGA_BANK'])) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidYouthProspect(data, userId) {
+      return data.userId == userId &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 40 &&
+        isValidPosition(data.position) &&
+        data.rating is int && data.rating >= 45 && data.rating <= 90 &&
+        data.potential is int && data.potential >= 60 && data.potential <= 99 &&
+        data.attack is int && data.attack >= 20 && data.attack <= 99 &&
+        data.defense is int && data.defense >= 20 && data.defense <= 99 &&
+        data.age is int && data.age >= 15 && data.age <= 20 &&
+        data.promoteCostJuta is int && data.promoteCostJuta >= 100 && data.promoteCostJuta <= 10000 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSeasonRecord(data, userId) {
+      return data.userId == userId &&
+        data.season is int && data.season >= 1 && data.season <= 999 &&
+        data.finalRank is int && data.finalRank >= 1 && data.finalRank <= 20 &&
+        data.champion is bool &&
+        data.played is int && data.played >= 0 && data.played <= 38 &&
+        data.won is int && data.won >= 0 && data.won <= 38 &&
+        data.drawn is int && data.drawn >= 0 && data.drawn <= 38 &&
+        data.lost is int && data.lost >= 0 && data.lost <= 38 &&
+        data.gf is int && data.gf >= 0 && data.gf <= 500 &&
+        data.ga is int && data.ga >= 0 && data.ga <= 500 &&
+        data.points is int && data.points >= 0 && data.points <= 120 &&
+        data.topScorerName is string && data.topScorerName.size() >= 1 && data.topScorerName.size() <= 40 &&
+        data.topScorerGoals is int && data.topScorerGoals >= 0 && data.topScorerGoals <= 999 &&
+        data.topAssistName is string && data.topAssistName.size() >= 1 && data.topAssistName.size() <= 40 &&
+        data.topAssistCount is int && data.topAssistCount >= 0 && data.topAssistCount <= 999 &&
+        data.mvpName is string && data.mvpName.size() >= 1 && data.mvpName.size() <= 40 &&
+        data.mvpRating is int && data.mvpRating >= 40 && data.mvpRating <= 99 &&
+        data.bestYoungName is string && data.bestYoungName.size() >= 1 && data.bestYoungName.size() <= 40 &&
+        data.bestYoungAge is int && data.bestYoungAge >= 15 && data.bestYoungAge <= 45 &&
+        (!('cupChampion' in data) || data.cupChampion is bool) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCupMatch(data, userId) {
+      return data.userId == userId &&
+        data.season is int && data.season >= 1 && data.season <= 999 &&
+        data.competition in ['CUP', 'SUPERCUP'] &&
+        data.round is int && data.round >= 1 && data.round <= 3 &&
+        data.slot is int && data.slot >= 0 && data.slot <= 3 &&
+        data.homeName is string && data.homeName.size() >= 1 && data.homeName.size() <= 40 &&
+        data.homeShort is string && data.homeShort.size() >= 1 && data.homeShort.size() <= 4 &&
+        isValidColorHex(data.homeColorHex) &&
+        data.homeStrength is int && data.homeStrength >= 40 && data.homeStrength <= 99 &&
+        data.homeIsUser is bool &&
+        data.awayName is string && data.awayName.size() >= 1 && data.awayName.size() <= 40 &&
+        data.awayShort is string && data.awayShort.size() >= 1 && data.awayShort.size() <= 4 &&
+        isValidColorHex(data.awayColorHex) &&
+        data.awayStrength is int && data.awayStrength >= 40 && data.awayStrength <= 99 &&
+        data.awayIsUser is bool &&
+        data.played is bool &&
+        data.homeGoals is int && data.homeGoals >= 0 && data.homeGoals <= 30 &&
+        data.awayGoals is int && data.awayGoals >= 0 && data.awayGoals <= 30 &&
+        data.homePens is int && data.homePens >= 0 && data.homePens <= 30 &&
+        data.awayPens is int && data.awayPens >= 0 && data.awayPens <= 30 &&
+        data.winnerName is string && data.winnerName.size() <= 40 &&
+        data.prizeJuta is int && data.prizeJuta >= 0 && data.prizeJuta <= 100000 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPlayer(data, userId) {
+      return data.userId == userId &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 40 &&
+        isValidPosition(data.position) &&
+        data.rating is int && data.rating >= 40 && data.rating <= 99 &&
+        data.attack is int && data.attack >= 20 && data.attack <= 99 &&
+        data.defense is int && data.defense >= 20 && data.defense <= 99 &&
+        data.stamina is int && data.stamina >= 10 && data.stamina <= 100 &&
+        data.age is int && data.age >= 16 && data.age <= 45 &&
+        data.valueJuta is int && data.valueJuta >= 100 && data.valueJuta <= 999999 &&
+        data.goals is int && data.goals >= 0 && data.goals <= 9999 &&
+        data.assists is int && data.assists >= 0 && data.assists <= 9999 &&
+        data.starter is bool &&
+        data.slotIndex is int && data.slotIndex >= -1 && data.slotIndex <= 10 &&
+        (!('wageJuta' in data) || (data.wageJuta is int && data.wageJuta >= 10 && data.wageJuta <= 50000)) &&
+        (!('contractSeasons' in data) || (data.contractSeasons is int && data.contractSeasons >= 0 && data.contractSeasons <= 10)) &&
+        (!('injuryMatches' in data) || (data.injuryMatches is int && data.injuryMatches >= 0 && data.injuryMatches <= 20)) &&
+        (!('yellowAccumulation' in data) || (data.yellowAccumulation is int && data.yellowAccumulation >= 0 && data.yellowAccumulation <= 5)) &&
+        (!('suspendedMatches' in data) || (data.suspendedMatches is int && data.suspendedMatches >= 0 && data.suspendedMatches <= 10)) &&
+        (!('morale' in data) || (data.morale is int && data.morale >= 10 && data.morale <= 100)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMarketPlayer(data, userId) {
+      return data.userId == userId &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 40 &&
+        isValidPosition(data.position) &&
+        data.rating is int && data.rating >= 40 && data.rating <= 99 &&
+        data.attack is int && data.attack >= 20 && data.attack <= 99 &&
+        data.defense is int && data.defense >= 20 && data.defense <= 99 &&
+        data.age is int && data.age >= 16 && data.age <= 45 &&
+        data.priceJuta is int && data.priceJuta >= 100 && data.priceJuta <= 999999 &&
+        data.originClub is string && data.originClub.size() >= 2 && data.originClub.size() <= 40 &&
+        (!('wageJuta' in data) || (data.wageJuta is int && data.wageJuta >= 10 && data.wageJuta <= 50000)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLeagueTeam(data, userId) {
+      return data.userId == userId &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 32 &&
+        data.shortName is string && data.shortName.size() >= 2 && data.shortName.size() <= 4 &&
+        isValidColorHex(data.colorHex) &&
+        data.strength is int && data.strength >= 40 && data.strength <= 99 &&
+        data.playerClub is bool &&
+        data.played is int && data.played >= 0 && data.played <= 38 &&
+        data.won is int && data.won >= 0 && data.won <= 38 &&
+        data.drawn is int && data.drawn >= 0 && data.drawn <= 38 &&
+        data.lost is int && data.lost >= 0 && data.lost <= 38 &&
+        data.gf is int && data.gf >= 0 && data.gf <= 500 &&
+        data.ga is int && data.ga >= 0 && data.ga <= 500 &&
+        data.points is int && data.points >= 0 && data.points <= 120 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidFixture(data, userId) {
+      return data.userId == userId &&
+        data.matchday is int && data.matchday >= 1 && data.matchday <= 18 &&
+        data.opponentId is string && data.opponentId.size() >= 1 && data.opponentId.size() <= 64 &&
+        data.opponentName is string && data.opponentName.size() >= 2 && data.opponentName.size() <= 32 &&
+        data.opponentShort is string && data.opponentShort.size() >= 2 && data.opponentShort.size() <= 4 &&
+        isValidColorHex(data.opponentColorHex) &&
+        data.opponentStrength is int && data.opponentStrength >= 40 && data.opponentStrength <= 99 &&
+        data.homeMatch is bool &&
+        data.played is bool &&
+        data.userGoals is int && data.userGoals >= 0 && data.userGoals <= 30 &&
+        data.opponentGoals is int && data.opponentGoals >= 0 && data.opponentGoals <= 30 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    match /appConfig/{configId} {
+      allow get: if isSignedIn() && isValidId(configId);
+      allow list: if isSignedIn();
+      allow create, update: if isAdmin() && configId == 'ads' && isValidAdsConfig(incoming());
+      allow delete: if false;
+    }
+
+    match /users/{userId} {
+      match /career/{careerId} {
+        allow get: if isOwner(userId) && isValidId(careerId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(careerId) &&
+          incoming().keys().hasAll([
+            'userId', 'clubName', 'clubShort', 'clubColorHex', 'managerName',
+            'season', 'matchday', 'budgetJuta', 'trophies',
+            'formation', 'mentality', 'pressing', 'trainingDoneMatchday',
+            'lastForm', 'lastRoundScores', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'clubName', 'clubShort', 'clubColorHex', 'managerName',
+            'season', 'matchday', 'budgetJuta', 'trophies',
+            'formation', 'mentality', 'pressing', 'trainingDoneMatchday',
+            'lastForm', 'lastRoundScores', 'stadiumLevel', 'academyLevel', 'sponsorId',
+            'createdAt', 'updatedAt'
+          ]) &&
+          isValidCareerState(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(careerId) &&
+          isValidCareerState(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'formation', 'mentality', 'pressing', 'updatedAt'
+            ]) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'clubName', 'clubShort', 'clubColorHex', 'managerName', 'updatedAt'
+            ]) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'stadiumLevel', 'academyLevel', 'sponsorId', 'budgetJuta', 'updatedAt'
+            ]) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'season', 'matchday', 'budgetJuta', 'trophies', 'trainingDoneMatchday',
+              'lastForm', 'lastRoundScores', 'formation', 'mentality', 'pressing', 'updatedAt'
+            ])
+          );
+        allow delete: if isOwner(userId) && isValidId(careerId);
+      }
+
+      match /squad/{playerId} {
+        allow get: if isOwner(userId) && isValidId(playerId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(playerId) &&
+          incoming().keys().hasAll([
+            'userId', 'name', 'position', 'rating', 'attack', 'defense', 'stamina',
+            'age', 'valueJuta', 'goals', 'assists', 'starter', 'slotIndex',
+            'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'name', 'position', 'rating', 'attack', 'defense', 'stamina',
+            'age', 'valueJuta', 'goals', 'assists', 'starter', 'slotIndex',
+            'wageJuta', 'contractSeasons', 'injuryMatches', 'yellowAccumulation',
+            'suspendedMatches', 'morale',
+            'createdAt', 'updatedAt'
+          ]) &&
+          isValidPlayer(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(playerId) &&
+          isValidPlayer(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'rating', 'attack', 'defense', 'stamina', 'age', 'valueJuta',
+            'goals', 'assists', 'starter', 'slotIndex',
+            'wageJuta', 'contractSeasons', 'injuryMatches', 'yellowAccumulation',
+            'suspendedMatches', 'morale', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(playerId);
+      }
+
+      match /market/{marketId} {
+        allow get: if isOwner(userId) && isValidId(marketId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(marketId) &&
+          incoming().keys().hasAll([
+            'userId', 'name', 'position', 'rating', 'attack', 'defense',
+            'age', 'priceJuta', 'originClub', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'name', 'position', 'rating', 'attack', 'defense',
+            'age', 'priceJuta', 'originClub', 'wageJuta', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidMarketPlayer(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(marketId);
+      }
+
+      match /youth/{prospectId} {
+        allow get: if isOwner(userId) && isValidId(prospectId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(prospectId) &&
+          incoming().keys().hasAll([
+            'userId', 'name', 'position', 'rating', 'potential',
+            'attack', 'defense', 'age', 'promoteCostJuta', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'name', 'position', 'rating', 'potential',
+            'attack', 'defense', 'age', 'promoteCostJuta', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidYouthProspect(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(prospectId);
+      }
+
+      match /seasons/{seasonId} {
+        allow get: if isOwner(userId) && isValidId(seasonId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(seasonId) &&
+          incoming().keys().hasAll([
+            'userId', 'season', 'finalRank', 'champion', 'played', 'won', 'drawn', 'lost',
+            'gf', 'ga', 'points', 'topScorerName', 'topScorerGoals', 'topAssistName', 'topAssistCount',
+            'mvpName', 'mvpRating', 'bestYoungName', 'bestYoungAge', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'season', 'finalRank', 'champion', 'played', 'won', 'drawn', 'lost',
+            'gf', 'ga', 'points', 'topScorerName', 'topScorerGoals', 'topAssistName', 'topAssistCount',
+            'mvpName', 'mvpRating', 'bestYoungName', 'bestYoungAge', 'cupChampion', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidSeasonRecord(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(seasonId);
+      }
+
+      match /cup/{cupMatchId} {
+        allow get: if isOwner(userId) && isValidId(cupMatchId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(cupMatchId) &&
+          incoming().keys().hasAll([
+            'userId', 'season', 'competition', 'round', 'slot',
+            'homeName', 'homeShort', 'homeColorHex', 'homeStrength', 'homeIsUser',
+            'awayName', 'awayShort', 'awayColorHex', 'awayStrength', 'awayIsUser',
+            'played', 'homeGoals', 'awayGoals', 'homePens', 'awayPens',
+            'winnerName', 'prizeJuta', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'season', 'competition', 'round', 'slot',
+            'homeName', 'homeShort', 'homeColorHex', 'homeStrength', 'homeIsUser',
+            'awayName', 'awayShort', 'awayColorHex', 'awayStrength', 'awayIsUser',
+            'played', 'homeGoals', 'awayGoals', 'homePens', 'awayPens',
+            'winnerName', 'prizeJuta', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidCupMatch(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(cupMatchId) &&
+          isValidCupMatch(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'homeName', 'homeShort', 'homeColorHex', 'homeStrength', 'homeIsUser',
+            'awayName', 'awayShort', 'awayColorHex', 'awayStrength', 'awayIsUser',
+            'played', 'homeGoals', 'awayGoals', 'homePens', 'awayPens',
+            'winnerName', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(cupMatchId);
+      }
+
+      match /teams/{teamId} {
+        allow get: if isOwner(userId) && isValidId(teamId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(teamId) &&
+          incoming().keys().hasAll([
+            'userId', 'name', 'shortName', 'colorHex', 'strength', 'playerClub',
+            'played', 'won', 'drawn', 'lost', 'gf', 'ga', 'points',
+            'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'name', 'shortName', 'colorHex', 'strength', 'playerClub',
+            'played', 'won', 'drawn', 'lost', 'gf', 'ga', 'points',
+            'createdAt', 'updatedAt'
+          ]) &&
+          isValidLeagueTeam(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(teamId) &&
+          isValidLeagueTeam(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'shortName', 'colorHex', 'strength',
+            'played', 'won', 'drawn', 'lost', 'gf', 'ga', 'points', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(teamId);
+      }
+
+      match /fixtures/{fixtureId} {
+        allow get: if isOwner(userId) && isValidId(fixtureId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(fixtureId) &&
+          incoming().keys().hasAll([
+            'userId', 'matchday', 'opponentId', 'opponentName', 'opponentShort',
+            'opponentColorHex', 'opponentStrength', 'homeMatch', 'played',
+            'userGoals', 'opponentGoals', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'matchday', 'opponentId', 'opponentName', 'opponentShort',
+            'opponentColorHex', 'opponentStrength', 'homeMatch', 'played',
+            'userGoals', 'opponentGoals', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidFixture(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(fixtureId) &&
+          isValidFixture(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'played', 'userGoals', 'opponentGoals', 'homeMatch', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(fixtureId);
+      }
+    }
+  }
+}
